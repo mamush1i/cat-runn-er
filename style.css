@@ -1,0 +1,411 @@
+:root {
+    --bg-page: #F7F1E8;
+    --bg-card: #FFFFFF;
+    --text-main: #221C1A;
+    --text-muted: #78716C;
+    --accent-primary: #EB7A34;
+    --accent-hover: #D46520;
+    --card-locked: #EBE5DD;
+    --border-locked: #D8D0C5;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-family: 'Rubik', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+}
+
+img, canvas {
+    image-rendering: pixelated;
+}
+
+.container {
+    width: 100%;
+    max-width: 800px;
+}
+
+/* ШАПКА */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logo-icon {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+.logo h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 20px;
+    line-height: 1.35;
+    color: var(--text-main);
+}
+
+.scores {
+    display: flex;
+    gap: 28px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 16px;
+    line-height: 1.4;
+    margin-top: 24px;
+}
+
+.score-item {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ИГРОВОЕ ОКНО */
+.game-wrapper {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    background-color: var(--bg-card);
+    border: 2px solid var(--text-main);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    z-index: 10;
+    padding-bottom: 24px;
+}
+
+.game-over-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+.btn-primary {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 16px;
+    color: #FFFFFF;
+    background-color: var(--accent-primary);
+    border: none;
+    border-radius: 8px;
+    padding: 14px 32px;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-hover);
+}
+
+.btn-primary:active {
+    transform: scale(0.97);
+}
+
+.controls-hint {
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: center;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.85);
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+/* ДОСТИЖЕНИЯ (СЕТКА 4x2) */
+.achievements-section {
+    margin-top: 36px;
+}
+
+.achievements-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 0 40px;
+}
+
+.achievements-header h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 16px;
+}
+
+#achievementsCounter {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.achievement-card {
+    height: 84px;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.25s ease;
+}
+
+/* Закрытая секретная карточка */
+.achievement-card.locked {
+    background-color: var(--card-locked);
+    border: 1.5px solid var(--border-locked);
+    justify-content: center;
+    text-align: center;
+}
+
+.achievement-card.locked .secret-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.achievement-card.locked .secret-mark {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.achievement-card.locked .secret-label {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Открытая карточка */
+.achievement-card.unlocked {
+    background-color: var(--bg-card);
+    border: 2px solid var(--accent-primary);
+}
+
+.achievement-card.unlocked img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.achievement-card.unlocked .ach-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.achievement-card.unlocked .ach-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 2px;
+}
+
+.achievement-card.unlocked .ach-desc {
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.25;
+}
+
+/* ПОДВАЛ */
+.footer {
+    margin-top: 48px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ */
+.toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background-color: var(--text-main);
+    color: #FFFFFF;
+    border: 2px solid var(--accent-primary);
+    border-radius: 10px;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transform: translateX(150%);
+    transition: transform 0.3s ease;
+    z-index: 100;
+}
+
+.toast.show {
+    transform: translateX(0);
+}
+
+.toast-label {
+    font-size: 11px;
+    color: var(--accent-primary);
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .achievements-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .achievements-header {
+        padding: 0;
+    }
+}
+.game-wrapper {
+    transition: height 0.25s ease;
+}
+
+.game-wrapper.menu-open {
+    height: 390px;
+}
+
+.skin-menu {
+    position: absolute;
+    inset: 0;
+    background-color: #261710;
+    border: 4px solid #EB7A34;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    z-index: 20;
+}
+
+.skin-menu-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    color: #FFFFFF;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.skins-grid-top,
+.skins-grid-bottom {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+}
+
+.skin-card {
+    width: 112px;
+    background-color: #BDBDBD;
+    border: 3px solid transparent;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.skin-card:hover {
+    transform: translateY(-3px);
+}
+
+.skin-card.active {
+    border-color: #EB7A34;
+    box-shadow: 0 0 12px rgba(235, 122, 52, 0.7);
+    transform: scale(1.05);
+}
+
+.skin-card img {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    margin: 6px 0;
+}
+
+.skin-name {
+    width: 100%;
+    background-color: #EB7A34;
+    color: #FFFFFF;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    text-align: center;
+    padding: 6px 0;
+}
+
+.btn-secondary {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    color: var(--text-main);
+    background-color: #EBE5DD;
+    border: 2px solid var(--text-main);
+    border-radius: 8px;
+    padding: 14px 20px;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background-color: #D8D0C5;
+}
+
+html, body {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+#gameCanvas {
+    touch-action: none;
+}
+
+@media (max-width: 850px) {
+    .skins-grid-top,
+    .skins-grid-bottom {
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .skin-card {
+        width: 92px;
+    }
+
+    .skin-card img {
+        width: 58px;
+        height: 58px;
+    }
+
+    .game-wrapper.menu-open {
+        height: 430px;
+    }
+}

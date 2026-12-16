@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat Runner!</title>
+    <link rel="icon" href="assets/img/heart.png" type="image/png">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #F7F1E8;
+            --bg-card: #FFFFFF;
+            --text-main: #221C1A;
+            --text-muted: #78716C;
+            --accent-primary: #EB7A34;
+            --accent-hover: #D46520;
+            --card-locked: #EBE5DD;
+            --border-locked: #D8D0C5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: 'Rubik', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+
+        img, canvas { image-rendering: pixelated; }
+
+        .container { width: 100%; max-width: 800px; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .logo { display: flex; align-items: center; gap: 14px; }
+        .logo-icon { width: 38px; height: 38px; object-fit: contain; }
+        .logo h1 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 20px;
+            line-height: 1.35;
+        }
+
+        .scores {
+            display: flex;
+            gap: 28px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 16px;
+            line-height: 1.4;
+            margin-top: 24px;
+        }
+
+        .score-item { display: flex; flex-direction: column; }
+
+        .game-wrapper {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            background-color: var(--bg-card);
+            border: 2px solid var(--text-main);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: height 0.25s ease;
+        }
+
+        .game-wrapper.menu-open {
+            height: 390px;
+        }
+
+        #gameCanvas { display: block; width: 100%; height: 100%; }
+
+        .skin-menu {
+            position: absolute;
+            inset: 0;
+            background-color: #261710;
+            border: 4px solid #EB7A34;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            z-index: 20;
+        }
+
+        .skin-menu-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 18px;
+            color: #FFFFFF;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .skins-grid-top,
+        .skins-grid-bottom {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+        }
+
+        .skin-card {
+            width: 112px;
+            background-color: #BDBDBD;
+            border: 3px solid transparent;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .skin-card:hover { transform: translateY(-3px); }
+
+        .skin-card.active {
+            border-color: #EB7A34;
+            box-shadow: 0 0 12px rgba(235, 122, 52, 0.7);
+            transform: scale(1.05);
+        }
+
+        .skin-card img {
+            width: 76px;
+            height: 76px;
+            object-fit: contain;
+            margin: 6px 0;
+        }
+
+        .skin-name {
+            width: 100%;
+            background-color: #EB7A34;
+            color: #FFFFFF;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            text-align: center;
+            padding: 6px 0;
+        }
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.35);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            z-index: 10;
+            padding-bottom: 24px;
+        }
+
+        .game-over-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 18px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        .btn-primary {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 16px;
+            color: #FFFFFF;
+            background-color: var(--accent-primary);
+            border: none;
+            border-radius: 8px;
+            padding: 14px 32px;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover { background-color: var(--accent-hover); }
+
+        .btn-secondary {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            color: var(--text-main);
+            background-color: #EBE5DD;
+            border: 2px solid var(--text-main);
+            border-radius: 8px;
+            padding: 14px 20px;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover { background-color: #D8D0C5; }
+
+        .achievements-section { margin-top: 36px; }
+
+        .achievements-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 40px;
+        }
+
+        .achievements-header h2 { font-family: 'Press Start 2P', monospace; font-size: 16px; }
+        #achievementsCounter { font-size: 14px; color: var(--text-muted); }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .achievement-card {
+            height: 84px;
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .achievement-card.locked {
+            background-color: var(--card-locked);
+            border: 1.5px solid var(--border-locked);
+            justify-content: center;
+            text-align: center;
+        }
+
+        .achievement-card.locked .secret-mark {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .achievement-card.locked .secret-label { font-size: 11px; color: var(--text-muted); }
+
+        .achievement-card.unlocked {
+            background-color: var(--bg-card);
+            border: 2px solid var(--accent-primary);
+        }
+
+        .achievement-card.unlocked img { width: 34px; height: 34px; object-fit: contain; }
+        .achievement-card.unlocked .ach-title { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+        .achievement-card.unlocked .ach-desc { font-size: 10px; color: var(--text-muted); line-height: 1.25; }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background-color: var(--text-main);
+            color: #FFFFFF;
+            border: 2px solid var(--accent-primary);
+            border-radius: 10px;
+            padding: 12px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .toast.show { transform: translateX(0); }
+        .toast-label { font-size: 11px; color: var(--accent-primary); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <img src="assets/img/heart.png" alt="" class="logo-icon" onerror="this.style.display='none'">
+                <h1>Cat<br>Runner!</h1>
+            </div>
+            <div class="scores">
+                <div class="score-item">
+                    <span>Score:</span>
+                    <span id="score-display">00000</span>
+                </div>
+                <div class="score-item">
+                    <span>Best:</span>
+                    <span id="highscore-display">00000</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="game-wrapper menu-open" id="gameWrapper">
+            <canvas id="gameCanvas" width="800" height="250"></canvas>
+
+            <div class="skin-menu" id="startScreen">
+                <h2 class="skin-menu-title">ВЫБЕРИТЕ ПЕРСОНАЖА</h2>
+
+                <div class="skins-grid-top">
+                    <div class="skin-card active" data-skin="mimi">
+                        <img src="assets/img/white_cat_run_1.png" alt="Мими">
+                        <span class="skin-name">мими</span>
+                    </div>
+                    <div class="skin-card" data-skin="tiger">
+                        <img src="assets/img/tiger_run_1.png" alt="Тигр">
+                        <span class="skin-name">тигр</span>
+                    </div>
+                    <div class="skin-card" data-skin="bars">
+                        <img src="assets/img/meimei_run_1.png" alt="Барс">
+                        <span class="skin-name">барс</span>
+                    </div>
+                </div>
+
+                <div class="skins-grid-bottom">
+                    <div class="skin-card" data-skin="doja">
+                        <img src="assets/img/doja_run_1.png" alt="Доджа">
+                        <span class="skin-name">доджа</span>
+                    </div>
+                    <div class="skin-card" data-skin="chort">
+                        <img src="assets/img/cat_run_1 1.png" alt="Чорт">
+                        <span class="skin-name">чорт</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="startBtn">ИГРАТЬ</button>
+            </div>
+
+            <div id="gameOverScreen" class="overlay" style="display: none;">
+                <h2 class="game-over-title">ИГРА ОКОНЧЕНА</h2>
+                <div style="display: flex; gap: 12px;">
+                    <button id="restartBtn" class="btn-primary">ЗАНОВО</button>
+                    <button id="changeSkinBtn" class="btn-secondary">СКИНЫ</button>
+                </div>
+            </div>
+        </main>
+
+        <section class="achievements-section">
+            <div class="achievements-header">
+                <h2>ДОСТИЖЕНИЯ:</h2>
+                <span id="achievementsCounter">Открыто: 0 / 8</span>
+            </div>
+            <div id="achievementsList" class="achievements-grid"></div>
+        </section>
+    </div>
+
+    <div id="achievementToast" class="toast">
+        <span class="toast-label">Новое достижение!</span>
+        <strong id="toastTitle">Первый прыжок</strong>
+    </div>
+
+    <script src="achievements.js"></script>
+    <script src="game.js"></script>
+    <audio id="bgm-intro" src="sounds/bgm_intro.mp3" preload="auto"></audio>
+    <audio id="bgm-loop" src="sounds/bgm_loop.mp3" preload="auto" loop></audio>
+
+</body>
+</html>
